@@ -1,4 +1,4 @@
-import OrderSuccess from '../../../pages/OrderSuccess'
+import OrderSuccess from '../../../views/OrderSuccess'
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

@@ -11,5 +11,9 @@ export function useMediaQuery(query: string) {
     },
     [query],
   )
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
+  return useSyncExternalStore(
+    subscribe,
+    () => (typeof window !== 'undefined' ? window.matchMedia(query).matches : false),
+    () => false,
+  )
 }

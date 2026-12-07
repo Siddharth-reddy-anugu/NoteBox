@@ -1,2 +1,2 @@
-import DeliveryDashboard from '../../pages/DeliveryDashboard'
+import DeliveryDashboard from '../../views/DeliveryDashboard'
 export default function Page() { return <DeliveryDashboard /> }

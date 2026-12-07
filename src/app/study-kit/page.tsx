@@ -1,2 +1,2 @@
-import StudyKit from '../../pages/StudyKit'
+import StudyKit from '../../views/StudyKit'
 export default function Page() { return <StudyKit /> }

@@ -3,8 +3,9 @@
 import { useCallback, useRef, useState } from 'react'
 
 export function readLocal<T>(key: string, initial: T): T {
+  if (typeof window === 'undefined') return initial
   try {
-    const raw = localStorage.getItem(key)
+    const raw = window.localStorage.getItem(key)
     return raw === null ? initial : (JSON.parse(raw) as T)
   } catch {
     return initial
@@ -12,8 +13,9 @@ export function readLocal<T>(key: string, initial: T): T {
 }
 
 export function writeLocal<T>(key: string, value: T) {
+  if (typeof window === 'undefined') return
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    window.localStorage.setItem(key, JSON.stringify(value))
   } catch {
     /* storage full or unavailable */
   }
