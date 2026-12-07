@@ -1,3 +1,5 @@
+'use client'
+
 import { ArrowRight, Award, Heart, Leaf, Truck } from 'lucide-react'
 import { useStore } from '../context/StoreContext'
 import { Link } from '../lib/router'

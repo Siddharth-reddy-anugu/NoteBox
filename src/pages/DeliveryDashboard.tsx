@@ -1,3 +1,5 @@
+'use client'
+
 import { CheckCircle2, Clock, Mail, MapPin, Package, Phone, Truck, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'

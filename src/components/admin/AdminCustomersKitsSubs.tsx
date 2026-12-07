@@ -1,12 +1,15 @@
+'use client'
+
 import { Check, Eye, RotateCcw, Users } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Modal from '../Modal'
 import { StatusPill } from '../OrderCard'
 import { useAuth } from '../../context/AuthContext'
 import { useStore } from '../../context/StoreContext'
 import { DEFAULT_KIT_CONFIG, KIT_COLOR_OPTIONS } from '../../data/adminDefaults'
+import { fetchSupabaseProfiles } from '../../lib/supabaseDb'
 import { formatDate, money } from '../../lib/utils'
-import type { CustomerMeta, KitBoxConfig, SubStatus } from '../../types'
+import type { CustomerMeta, KitBoxConfig, SubStatus, User } from '../../types'
 
 interface CustomerRow {
   email: string
@@ -20,12 +23,20 @@ interface CustomerRow {
 }
 
 export function AdminCustomers() {
-  const { localUsers } = useAuth()
+  const { localUsers, mode } = useAuth()
   const { orders, subs, customerMeta, saveCustomerMeta, toast } = useStore()
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState<CustomerRow | null>(null)
   const [note, setNote] = useState('')
   const [tag, setTag] = useState<CustomerMeta['tag']>('Standard')
+  const [dbUsers, setDbUsers] = useState<User[]>([])
+
+  useEffect(() => {
+    if (mode !== 'supabase') return
+    fetchSupabaseProfiles().then((list) => {
+      if (list) setDbUsers(list)
+    })
+  }, [mode])
 
   const rows = useMemo<CustomerRow[]>(() => {
     const map = new Map<string, CustomerRow>()
@@ -51,7 +62,7 @@ export function AdminCustomers() {
       return row
     }
 
-    localUsers().forEach((u) => ensure(u.email, u.name))
+    ;(mode === 'supabase' ? dbUsers : localUsers()).forEach((u) => ensure(u.email, u.name))
     orders.forEach((o) => {
       const r = ensure(o.email, o.address.fullName)
       if (o.status !== 'cancelled') {
@@ -66,7 +77,7 @@ export function AdminCustomers() {
     })
 
     return [...map.values()].sort((a, b) => b.spent - a.spent || a.name.localeCompare(b.name))
-  }, [localUsers, orders, subs, customerMeta])
+  }, [mode, dbUsers, localUsers, orders, subs, customerMeta])
 
   const filtered = rows.filter(
     (r) => !search || `${r.name} ${r.email} ${r.tag}`.toLowerCase().includes(search.toLowerCase()),

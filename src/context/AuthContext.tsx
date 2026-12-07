@@ -1,9 +1,12 @@
+'use client'
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
 import { DEFAULT_DELIVERY_PARTNERS, DEMO_DELIVERY_PARTNER } from '../data/adminDefaults'
+import { hasGoogleClientId, signInWithGooglePopup } from '../lib/googleAuth'
 import { readLocal, writeLocal } from '../lib/storage'
 import { authMode, supabase } from '../lib/supabase'
-import { fetchSupabaseRole, provisionSupabaseDeliveryAuth } from '../lib/supabaseDb'
+import { ensureSupabaseProfile, fetchSupabaseRole, provisionSupabaseDeliveryAuth } from '../lib/supabaseDb'
 import { sha256, uid } from '../lib/utils'
 import type { Role, User } from '../types'
 
@@ -47,9 +50,9 @@ const SESSION_KEY = 'nb_session'
 
 export const DEMO_ADMIN = { email: 'admin@notebox.test', password: 'admin123' }
 
-const ADMIN_EMAILS = ((import.meta.env.VITE_ADMIN_EMAILS as string | undefined) ?? '')
+const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS ?? '')
   .split(',')
-  .map((s) => s.trim().toLowerCase())
+  .map((s: string) => s.trim().toLowerCase())
   .filter(Boolean)
 
 const roleFor = (email: string): Role => (ADMIN_EMAILS.includes(email.toLowerCase()) ? 'admin' : 'user')
@@ -72,7 +75,7 @@ function fromSupabase(u: SupabaseUser): User {
 
 async function resolveSupabaseUser(u: SupabaseUser): Promise<User> {
   const base = fromSupabase(u)
-  const db = await fetchSupabaseRole(u.id, base.email)
+  const db = (await ensureSupabaseProfile(base.name)) ?? (await fetchSupabaseRole(u.id, base.email))
   if (!db) return base
   return {
     ...base,
@@ -132,14 +135,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false
 
     if (supabase) {
+      const hadOAuthCode = new URLSearchParams(window.location.search).has('code')
       supabase.auth.getSession().then(async ({ data }) => {
         if (cancelled) return
-        setUser(data.session ? await resolveSupabaseUser(data.session.user) : null)
+        const resolved = data.session ? await resolveSupabaseUser(data.session.user) : null
+        setUser(resolved)
         setLoading(false)
+        if (hadOAuthCode && resolved) {
+          window.history.replaceState({}, '', window.location.pathname)
+          window.location.replace(resolved.role === 'delivery' ? '/delivery' : '/shop')
+        }
       })
-      const { data: sub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const { data: sub } = supabase.auth.onAuthStateChange(async (event, session) => {
         const resolved = session ? await resolveSupabaseUser(session.user) : null
-        if (!cancelled) setUser(resolved)
+        if (!cancelled) {
+          setUser(resolved)
+          if (event === 'SIGNED_IN' && resolved && new URLSearchParams(window.location.search).has('code')) {
+            window.history.replaceState({}, '', window.location.pathname)
+            window.location.replace(resolved.role === 'delivery' ? '/delivery' : '/shop')
+          }
+        }
       })
       return () => {
         cancelled = true
@@ -179,26 +194,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (supabase) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${window.location.origin}/#/shop` },
+        options: {
+          redirectTo: window.location.origin + '/',
+          queryParams: { prompt: 'select_account' },
+        },
       })
       return error ? { error: error.message } : {}
     }
-    const mail = 'alex@gmail.com'
-    const users = readLocal<LocalUser[]>(USERS_KEY, [])
-    let found = users.find((u) => u.email === mail)
-    if (!found) {
-      found = {
-        id: uid('u'),
-        email: mail,
-        name: 'Alex Morgan',
-        role: roleFor(mail),
-        hash: await sha256(uid('google')),
+
+    if (hasGoogleClientId) {
+      try {
+        const profile = await signInWithGooglePopup()
+        const users = readLocal<LocalUser[]>(USERS_KEY, [])
+        let found = users.find((u) => u.email.toLowerCase() === profile.email)
+        if (!found) {
+          found = {
+            id: uid('u'),
+            email: profile.email,
+            name: profile.name,
+            role: roleFor(profile.email),
+            hash: await sha256(profile.sub),
+          }
+          writeLocal(USERS_KEY, [...users, found])
+        } else if (found.name !== profile.name && found.role === 'user') {
+          found = { ...found, name: profile.name }
+          writeLocal(
+            USERS_KEY,
+            users.map((u) => (u.id === found!.id ? found! : u)),
+          )
+        }
+        writeLocal(SESSION_KEY, found.id)
+        setUser(strip(found))
+        return {}
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : 'Google sign-in failed.' }
       }
-      writeLocal(USERS_KEY, [...users, found])
     }
-    writeLocal(SESSION_KEY, found.id)
-    setUser(strip(found))
-    return {}
+
+    return {
+      error:
+        'Google Sign-In needs a real OAuth key: add NEXT_PUBLIC_GOOGLE_CLIENT_ID (from Google Cloud Console) or NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the dev server.',
+    }
   }, [])
 
   const signup = useCallback(async (name: string, email: string, password: string): Promise<AuthResult> => {

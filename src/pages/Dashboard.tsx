@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import AddressForm from '../components/AddressForm'
 import OrderCard from '../components/OrderCard'

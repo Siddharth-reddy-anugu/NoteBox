@@ -1,3 +1,5 @@
+'use client'
+
 export default function Stars({ rating, className = '' }: { rating: number; className?: string }) {
   const full = Math.floor(rating)
   const half = rating - full >= 0.5

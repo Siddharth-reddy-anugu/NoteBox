@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 import { CATEGORIES } from '../data/products'
 import { categoryIcon } from '../lib/categories'

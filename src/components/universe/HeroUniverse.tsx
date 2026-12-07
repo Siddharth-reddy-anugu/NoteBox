@@ -1,3 +1,5 @@
+'use client'
+
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 

@@ -1,3 +1,5 @@
+'use client'
+
 import { Clock, Eye, MapPin, Pencil, Plus, Truck } from 'lucide-react'
 import { useState } from 'react'
 import Modal from '../Modal'

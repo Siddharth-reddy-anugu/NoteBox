@@ -1,3 +1,5 @@
+'use client'
+
 import { Gift, ShieldCheck, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../context/StoreContext'

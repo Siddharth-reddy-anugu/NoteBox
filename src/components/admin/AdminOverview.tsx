@@ -1,3 +1,5 @@
+'use client'
+
 import { ArrowUpRight, Box, DollarSign, PackageCheck, Repeat, ShoppingBag, Truck } from 'lucide-react'
 import { useMemo } from 'react'
 import { useStore } from '../../context/StoreContext'

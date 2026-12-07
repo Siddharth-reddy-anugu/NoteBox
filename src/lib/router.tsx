@@ -1,29 +1,39 @@
-import { useEffect, useState, type AnchorHTMLAttributes, type ReactNode } from 'react'
+'use client'
+
+import NextLink from 'next/link'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { type AnchorHTMLAttributes, type ReactNode } from 'react'
 
 export interface Loc {
   path: string
   params: URLSearchParams
 }
 
-function readLocation(): Loc {
-  const raw = window.location.hash.replace(/^#/, '') || '/'
-  const [p, q = ''] = raw.split('?')
-  return { path: p.startsWith('/') ? p : '/' + p, params: new URLSearchParams(q) }
-}
-
 export function useLocation(): Loc {
-  const [loc, setLoc] = useState<Loc>(readLocation)
-  useEffect(() => {
-    const onChange = () => setLoc(readLocation())
-    window.addEventListener('hashchange', onChange)
-    return () => window.removeEventListener('hashchange', onChange)
-  }, [])
-  return loc
+  const pathname = usePathname() || '/'
+  const searchParams = useSearchParams()
+  return {
+    path: pathname,
+    params: new URLSearchParams(searchParams?.toString() ?? ''),
+  }
 }
 
 export function navigate(to: string, opts?: { replace?: boolean }) {
-  if (opts?.replace) window.location.replace('#' + to)
-  else window.location.hash = to
+  if (typeof window === 'undefined') return
+  if (opts?.replace) {
+    window.history.replaceState(null, '', to)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  } else {
+    window.location.assign(to)
+  }
+}
+
+export function useNavigate() {
+  const router = useRouter()
+  return (to: string, opts?: { replace?: boolean }) => {
+    if (opts?.replace) router.replace(to)
+    else router.push(to)
+  }
 }
 
 export function matchRoute(pattern: string, path: string): Record<string, string> | null {
@@ -42,9 +52,9 @@ type LinkProps = { to: string; children?: ReactNode } & Omit<AnchorHTMLAttribute
 
 export function Link({ to, children, ...rest }: LinkProps) {
   return (
-    <a href={'#' + to} {...rest}>
+    <NextLink href={to} {...rest}>
       {children}
-    </a>
+    </NextLink>
   )
 }
 

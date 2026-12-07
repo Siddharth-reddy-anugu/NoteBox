@@ -1,3 +1,5 @@
+'use client'
+
 import { Gift } from 'lucide-react'
 import { DELIVERY_STATUS_LABELS } from '../data/adminDefaults'
 import { useState } from 'react'

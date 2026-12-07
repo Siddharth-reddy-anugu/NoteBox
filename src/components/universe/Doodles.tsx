@@ -1,3 +1,5 @@
+'use client'
+
 /** Hand-drawn style SVG accents. All are decorative and hidden from screen readers. */
 const INK = '#1b1b22'
 const base = { 'aria-hidden': true, focusable: false } as const

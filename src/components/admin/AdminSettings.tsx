@@ -1,8 +1,11 @@
+'use client'
+
 import { RotateCcw, Shield, Store } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useStore } from '../../context/StoreContext'
 import { ALL_ADMIN_MODULES, DEFAULT_ADMIN_SETTINGS } from '../../data/adminDefaults'
+import { fetchSupabaseProfiles, updateSupabaseProfileRole } from '../../lib/supabaseDb'
 import type { AdminModuleKey, Role } from '../../types'
 
 export default function AdminSettings() {
@@ -10,6 +13,13 @@ export default function AdminSettings() {
   const { adminSettings, saveAdminSettings, resetAdminSettings, toast } = useStore()
   const [draft, setDraft] = useState(adminSettings)
   const [team, setTeam] = useState(localUsers)
+
+  useEffect(() => {
+    if (mode !== 'supabase') return
+    fetchSupabaseProfiles().then((list) => {
+      if (list) setTeam(list)
+    })
+  }, [mode])
 
   const saveGeneral = (e: FormEvent) => {
     e.preventDefault()
@@ -28,9 +38,18 @@ export default function AdminSettings() {
     saveAdminSettings(updated)
   }
 
-  const changeAccountRole = (id: string, role: Role) => {
-    setUserRole(id, role)
-    setTeam(localUsers())
+  const changeAccountRole = async (id: string, role: Role) => {
+    if (mode === 'supabase') {
+      const err = await updateSupabaseProfileRole(id, role)
+      if (err) {
+        toast(`Failed to update role: ${err}`, 'error')
+        return
+      }
+      setTeam((prev) => prev.map((u) => (u.id === id ? { ...u, role } : u)))
+    } else {
+      setUserRole(id, role)
+      setTeam(localUsers())
+    }
     toast(`Account role updated to ${role}`)
   }
 
@@ -198,8 +217,7 @@ export default function AdminSettings() {
                 </div>
                 <select
                   value={u.role}
-                  disabled={mode !== 'local'}
-                  onChange={(e) => changeAccountRole(u.id, e.target.value as Role)}
+                  onChange={(e) => void changeAccountRole(u.id, e.target.value as Role)}
                   aria-label={`Role for ${u.email}`}
                   className="rounded-full border border-neutral-300 bg-transparent px-3.5 py-1.5 text-[13px] capitalize dark:border-neutral-700"
                 >

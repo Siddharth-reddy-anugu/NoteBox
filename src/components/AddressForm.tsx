@@ -1,3 +1,5 @@
+'use client'
+
 import type { Address } from '../types'
 
 interface Props {

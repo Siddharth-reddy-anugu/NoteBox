@@ -1,3 +1,5 @@
+'use client'
+
 import { Eye, EyeOff, MessageSquare, Plus, RotateCcw, Tag, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import Stars from '../Stars'

@@ -1,3 +1,5 @@
+'use client'
+
 /** Framer Motion helpers: scroll reveals and a pointer-driven 3D tilt. */
 import { domAnimation, LazyMotion, m, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion'
 import type { PointerEvent, ReactNode } from 'react'

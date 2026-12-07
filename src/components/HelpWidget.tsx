@@ -1,3 +1,5 @@
+'use client'
+
 import { MessageCircle, ShoppingBag, X } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../context/StoreContext'

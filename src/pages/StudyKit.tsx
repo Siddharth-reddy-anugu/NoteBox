@@ -1,3 +1,5 @@
+'use client'
+
 import { RefreshCw, Sparkles, X } from 'lucide-react'
 import { useState } from 'react'
 import ProductImage from '../components/ProductImage'

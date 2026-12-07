@@ -1,3 +1,5 @@
+'use client'
+
 import { useCallback, useRef, useState } from 'react'
 
 export function readLocal<T>(key: string, initial: T): T {

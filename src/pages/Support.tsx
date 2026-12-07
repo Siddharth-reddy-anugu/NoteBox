@@ -1,3 +1,5 @@
+'use client'
+
 import { ChevronDown, Mail, ShieldCheck, Tag, Truck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useStore } from '../context/StoreContext'

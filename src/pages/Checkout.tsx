@@ -1,3 +1,5 @@
+'use client'
+
 import { Banknote, CreditCard, Smartphone } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import AddressForm from '../components/AddressForm'
@@ -5,7 +7,6 @@ import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
 import { EMPTY_ADDRESS, validateAddress } from '../lib/address'
 import { Link, navigate } from '../lib/router'
-import { useLocal } from '../lib/storage'
 import { calcTotals, money } from '../lib/utils'
 import type { Address } from '../types'
 
@@ -34,10 +35,14 @@ function validatePayment(method: Method, f: { card: string; expiry: string; cvc:
   return e
 }
 
+function verifyOnlinePayment(method: Method, f: { card: string; expiry: string; cvc: string; upi: string }): boolean {
+  if (method === 'cod') return false
+  return Object.keys(validatePayment(method, f)).length === 0
+}
+
 export default function Checkout() {
   const { user, loading } = useAuth()
-  const { cart, cartSubtotal, address: saved, saveAddress, placeOrder, coupons, adminSettings, toast } = useStore()
-  const [coupon] = useLocal<string>('nb_coupon', '')
+  const { cart, cartSubtotal, coupon, address: saved, saveAddress, placeOrder, coupons, adminSettings, toast } = useStore()
 
   const [address, setAddress] = useState<Address>({ ...EMPTY_ADDRESS, fullName: user?.name ?? '' })
   const [prefilled, setPrefilled] = useState(false)
@@ -84,10 +89,17 @@ export default function Checkout() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (busy) return
     const errs = { ...validateAddress(address), ...validatePayment(method, pay) }
     setErrors(errs)
     if (Object.keys(errs).length > 0) {
       toast('Please fix the highlighted fields.', 'error')
+      return
+    }
+    const isOnline = method === 'card' || method === 'upi'
+    const paymentVerified = isOnline ? verifyOnlinePayment(method, pay) : false
+    if (isOnline && !paymentVerified) {
+      toast('Payment verification failed. Please check your payment details.', 'error')
       return
     }
     setBusy(true)
@@ -95,6 +107,8 @@ export default function Checkout() {
     const order = placeOrder({
       address,
       payment: method === 'card' ? `Card ending ${pay.card.replace(/\s/g, '').slice(-4)}` : method === 'upi' ? `UPI ${pay.upi}` : 'Cash on delivery',
+      paymentMethod: method,
+      paymentVerified,
       coupon: coupon || undefined,
       note: note.trim() || undefined,
     })

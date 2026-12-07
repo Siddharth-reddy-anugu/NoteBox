@@ -1,3 +1,5 @@
+'use client'
+
 import { ChevronDown, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../context/AuthContext'

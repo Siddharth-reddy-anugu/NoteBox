@@ -1,3 +1,5 @@
+'use client'
+
 import { ArrowRight, Gift, Layers, Package, Repeat, ShieldCheck, Sparkles, Truck, Wrench } from 'lucide-react'
 import { Link } from '../lib/router'
 

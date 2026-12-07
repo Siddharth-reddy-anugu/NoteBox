@@ -1,3 +1,5 @@
+'use client'
+
 import { Check, Shuffle, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import ProductImage from '../components/ProductImage'

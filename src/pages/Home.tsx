@@ -1,3 +1,5 @@
+'use client'
+
 import { ArrowRight } from 'lucide-react'
 import { useRef } from 'react'
 import ProductImage from '../components/ProductImage'

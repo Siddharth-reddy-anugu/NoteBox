@@ -1,3 +1,5 @@
+'use client'
+
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import gsap from 'gsap'
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react'

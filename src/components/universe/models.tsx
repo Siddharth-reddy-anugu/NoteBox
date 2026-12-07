@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Procedural 3D stationery. Everything is built from three.js geometry, so there are
  * no model or texture files to download. Each model is roughly 2 units across.

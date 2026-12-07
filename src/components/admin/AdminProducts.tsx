@@ -1,3 +1,5 @@
+'use client'
+
 import { AlertTriangle, CheckCircle2, Copy, PackagePlus, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import Modal from '../Modal'

@@ -1,3 +1,5 @@
+'use client'
+
 import confetti from 'canvas-confetti'
 import { Check } from 'lucide-react'
 import { useEffect } from 'react'

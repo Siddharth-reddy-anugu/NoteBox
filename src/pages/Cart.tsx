@@ -1,16 +1,16 @@
+'use client'
+
 import { Minus, Plus, Trash2, Truck } from 'lucide-react'
 import { useState } from 'react'
 import ProductImage from '../components/ProductImage'
 import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
-import { useLocal } from '../lib/storage'
 import { Link, navigate } from '../lib/router'
 import { calcTotals, money } from '../lib/utils'
 
 export default function Cart() {
   const { user } = useAuth()
-  const { cart, cartSubtotal, setQty, removeLine, clearCart, products, coupons, adminSettings, toast } = useStore()
-  const [coupon, setCoupon] = useLocal<string>('nb_coupon', '')
+  const { cart, cartSubtotal, coupon, setCoupon, setQty, removeLine, clearCart, products, coupons, adminSettings, toast } = useStore()
   const [code, setCode] = useState('')
 
   const totals = calcTotals(cartSubtotal, coupon, coupons, {

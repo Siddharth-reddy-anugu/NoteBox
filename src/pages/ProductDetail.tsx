@@ -1,3 +1,5 @@
+'use client'
+
 import { Check, FolderPlus, Heart, Minus, Plus, RotateCcw, Truck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import ProductCard from '../components/ProductCard'

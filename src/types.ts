@@ -101,6 +101,9 @@ export interface Order {
   status: OrderStatus
   address: Address
   payment: string
+  paymentMethod?: 'card' | 'upi' | 'cod'
+  paymentStatus?: 'pending' | 'verified' | 'cod'
+  confirmationEmailSentAt?: string
   /** Line ids of mystery boxes the customer has already opened. */
   revealed: string[]
   note?: string

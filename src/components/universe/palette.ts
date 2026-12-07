@@ -1,3 +1,5 @@
+'use client'
+
 export const PALETTE = {
   coral: '#ff7a66',
   sun: '#ffc94d',
