@@ -101,7 +101,7 @@ export interface Order {
   status: OrderStatus
   address: Address
   payment: string
-  paymentMethod?: 'card' | 'upi' | 'cod'
+  paymentMethod?: 'card' | 'upi' | 'razorpay' | 'cod'
   paymentStatus?: 'pending' | 'verified' | 'cod'
   confirmationEmailSentAt?: string
   /** Line ids of mystery boxes the customer has already opened. */

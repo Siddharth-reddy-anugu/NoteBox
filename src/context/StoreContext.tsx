@@ -79,7 +79,7 @@ export interface Toast {
 export interface PlaceOrderInput {
   address: Address
   payment: string
-  paymentMethod?: 'card' | 'upi' | 'cod'
+  paymentMethod?: 'card' | 'upi' | 'razorpay' | 'cod'
   paymentVerified?: boolean
   coupon?: string
   note?: string

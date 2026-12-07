@@ -1,18 +1,20 @@
 'use client'
 
-import { Banknote, CreditCard, Smartphone } from 'lucide-react'
+import { Banknote, CreditCard, ShieldCheck, Smartphone } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import AddressForm from '../components/AddressForm'
 import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
 import { EMPTY_ADDRESS, validateAddress } from '../lib/address'
+import { payWithRazorpay } from '../lib/razorpay'
 import { Link, navigate } from '../lib/router'
 import { calcTotals, money } from '../lib/utils'
 import type { Address } from '../types'
 
-type Method = 'card' | 'upi' | 'cod'
+type Method = 'card' | 'upi' | 'razorpay' | 'cod'
 
 const METHODS: { id: Method; label: string; icon: typeof CreditCard }[] = [
+  { id: 'razorpay', label: 'Razorpay', icon: ShieldCheck },
   { id: 'card', label: 'Card', icon: CreditCard },
   { id: 'upi', label: 'UPI', icon: Smartphone },
   { id: 'cod', label: 'Cash on delivery', icon: Banknote },
@@ -87,7 +89,7 @@ export default function Checkout() {
     )
   }
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (busy) return
     const errs = { ...validateAddress(address), ...validatePayment(method, pay) }
@@ -96,17 +98,42 @@ export default function Checkout() {
       toast('Please fix the highlighted fields.', 'error')
       return
     }
-    const isOnline = method === 'card' || method === 'upi'
-    const paymentVerified = isOnline ? verifyOnlinePayment(method, pay) : false
-    if (isOnline && !paymentVerified) {
-      toast('Payment verification failed. Please check your payment details.', 'error')
-      return
-    }
+
     setBusy(true)
     if (remember) saveAddress(address)
+
+    let paymentLabel = 'Cash on delivery'
+    let paymentVerified = false
+
+    if (method === 'razorpay') {
+      try {
+        const result = await payWithRazorpay({
+          amount: totals.total,
+          customerName: address.fullName,
+          customerEmail: user.email,
+          customerPhone: address.phone,
+        })
+        paymentLabel = `Razorpay (${result.paymentId})`
+        paymentVerified = true
+      } catch (err) {
+        setBusy(false)
+        toast(err instanceof Error ? err.message : 'Razorpay payment failed.', 'error')
+        return
+      }
+    } else if (method === 'card' || method === 'upi') {
+      paymentVerified = verifyOnlinePayment(method, pay)
+      if (!paymentVerified) {
+        setBusy(false)
+        toast('Payment verification failed. Please check your payment details.', 'error')
+        return
+      }
+      paymentLabel =
+        method === 'card' ? `Card ending ${pay.card.replace(/\s/g, '').slice(-4)}` : `UPI ${pay.upi}`
+    }
+
     const order = placeOrder({
       address,
-      payment: method === 'card' ? `Card ending ${pay.card.replace(/\s/g, '').slice(-4)}` : method === 'upi' ? `UPI ${pay.upi}` : 'Cash on delivery',
+      payment: paymentLabel,
       paymentMethod: method,
       paymentVerified,
       coupon: coupon || undefined,
@@ -213,6 +240,15 @@ export default function Checkout() {
               </div>
             )}
 
+            {method === 'razorpay' && (
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 text-[14px] text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-300">
+                <p className="font-semibold text-ink dark:text-white">Razorpay Test Checkout</p>
+                <p className="mt-1">
+                  Pay securely in test mode using Razorpay Cards, UPI (<code className="font-mono">success@razorpay</code>), Netbanking, or Wallets. Your order and confirmation email complete automatically after signature verification.
+                </p>
+              </div>
+            )}
+
             {method === 'cod' && <p className="text-neutral-500">Pay in cash when your order arrives.</p>}
 
             <p className="mt-6 rounded-2xl bg-cream px-4 py-3 text-[13px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
@@ -261,7 +297,11 @@ export default function Checkout() {
             </div>
           </dl>
           <button type="submit" disabled={busy} className="btn btn-primary mt-7 w-full">
-            {busy ? 'Placing order…' : `Place order · ${money(totals.total)}`}
+            {busy
+              ? 'Processing…'
+              : method === 'razorpay'
+                ? `Pay with Razorpay · ${money(totals.total)}`
+                : `Place order · ${money(totals.total)}`}
           </button>
           <Link to="/cart" className="mt-4 block text-center text-[14px] text-neutral-500 underline">
             Back to cart
