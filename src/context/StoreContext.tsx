@@ -34,6 +34,7 @@ import {
   fetchSupabaseUserPrefs,
   insertSupabaseDeliveryEvent,
   revealSupabaseOrderLine,
+  updateSupabaseOrderDelivery,
   upsertSupabaseCoupon,
   upsertSupabaseCustomerMeta,
   upsertSupabaseDeliveryPartner,
@@ -234,19 +235,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const data = (await res.json()) as { sent?: boolean; sentAt?: string }
         if (data.sent && data.sentAt) {
           setOrders((prev) =>
-            prev.map((o) => {
-              if (o.id !== order.id) return o
-              const updated = { ...o, confirmationEmailSentAt: data.sentAt }
-              persistDb(upsertSupabaseOrder(updated))
-              return updated
-            }),
+            prev.map((o) => (o.id === order.id ? { ...o, confirmationEmailSentAt: data.sentAt } : o)),
           )
         }
       } catch {
         // Email delivery failures must never break a placed order.
       }
     },
-    [setOrders, persistDb],
+    [setOrders],
   )
 
   const syncPrefs = useCallback(
@@ -620,7 +616,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         prev.map((o) => {
           if (o.id !== id) return o
           const updated = { ...o, status }
-          persistDb(upsertSupabaseOrder(updated))
+          persistDb(updateSupabaseOrderDelivery(updated))
           return updated
         }),
       )
@@ -745,7 +741,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             deliveryStatus: 'assigned',
             deliveryHistory: [ev, ...(o.deliveryHistory ?? [])],
           }
-          persistDb(upsertSupabaseOrder(updated))
+          persistDb(updateSupabaseOrderDelivery(updated))
           persistDb(insertSupabaseDeliveryEvent(orderId, partner.id, ev, user.id))
           return updated
         }),
@@ -788,7 +784,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             deliveryStatus: status,
             deliveryHistory: [ev, ...(o.deliveryHistory ?? [])],
           }
-          persistDb(upsertSupabaseOrder(updated))
+          persistDb(updateSupabaseOrderDelivery(updated))
           persistDb(insertSupabaseDeliveryEvent(orderId, o.deliveryPartnerId, ev, user?.id))
           return updated
         }),

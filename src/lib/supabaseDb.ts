@@ -252,6 +252,23 @@ export async function upsertSupabaseOrder(order: Order): Promise<string | null> 
   return reportDbError('upsert orders', error)
 }
 
+export async function updateSupabaseOrderDelivery(order: Order): Promise<string | null> {
+  if (!supabase) return null
+  const { error } = await supabase
+    .from('orders')
+    .update({
+      status: order.status,
+      delivery_partner_id: order.deliveryPartnerId ?? null,
+      delivery_partner_name: order.deliveryPartnerName ?? null,
+      tracking_number: order.trackingNumber ?? null,
+      delivery_status: order.deliveryStatus ?? null,
+      estimated_delivery: order.estimatedDelivery ?? null,
+      delivery_history: order.deliveryHistory ?? [],
+    })
+    .eq('id', order.id)
+  return reportDbError('update orders', error)
+}
+
 export async function insertSupabaseDeliveryEvent(
   orderId: string,
   partnerId: string | undefined,
