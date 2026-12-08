@@ -2,7 +2,7 @@
 
 import NextLink from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { type AnchorHTMLAttributes, type ReactNode } from 'react'
+import { useCallback, type AnchorHTMLAttributes, type ReactNode } from 'react'
 
 export interface Loc {
   path: string
@@ -20,20 +20,19 @@ export function useLocation(): Loc {
 
 export function navigate(to: string, opts?: { replace?: boolean }) {
   if (typeof window === 'undefined') return
-  if (opts?.replace) {
-    window.history.replaceState(null, '', to)
-    window.dispatchEvent(new PopStateEvent('popstate'))
-  } else {
-    window.location.assign(to)
-  }
+  if (opts?.replace) window.location.replace(to)
+  else window.location.assign(to)
 }
 
 export function useNavigate() {
   const router = useRouter()
-  return (to: string, opts?: { replace?: boolean }) => {
-    if (opts?.replace) router.replace(to)
-    else router.push(to)
-  }
+  return useCallback(
+    (to: string, opts?: { replace?: boolean }) => {
+      if (opts?.replace) router.replace(to)
+      else router.push(to)
+    },
+    [router],
+  )
 }
 
 export function matchRoute(pattern: string, path: string): Record<string, string> | null {

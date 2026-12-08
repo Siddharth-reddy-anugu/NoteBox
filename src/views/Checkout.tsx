@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
 import { EMPTY_ADDRESS, validateAddress } from '../lib/address'
 import { payWithRazorpay } from '../lib/razorpay'
-import { Link, navigate } from '../lib/router'
+import { Link, useNavigate } from '../lib/router'
 import { calcTotals, money } from '../lib/utils'
 import type { Address } from '../types'
 
@@ -45,6 +45,7 @@ function verifyOnlinePayment(method: Method, f: { card: string; expiry: string; 
 export default function Checkout() {
   const { user, loading } = useAuth()
   const { cart, cartSubtotal, coupon, address: saved, saveAddress, placeOrder, coupons, adminSettings, toast } = useStore()
+  const nav = useNavigate()
 
   const [address, setAddress] = useState<Address>({ ...EMPTY_ADDRESS, fullName: user?.name ?? '' })
   const [prefilled, setPrefilled] = useState(false)
@@ -56,8 +57,8 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (!loading && !user) navigate('/login?next=%2Fcheckout', { replace: true })
-  }, [loading, user])
+    if (!loading && !user) nav('/login?next=%2Fcheckout', { replace: true })
+  }, [loading, user, nav])
 
   // Use the saved address once it has loaded for this user.
   useEffect(() => {
@@ -140,7 +141,7 @@ export default function Checkout() {
       note: note.trim() || undefined,
     })
     setBusy(false)
-    if (order) navigate(`/order/${order.id}`)
+    if (order) nav(`/order/${order.id}`)
     else toast('Could not place the order. Please try again.', 'error')
   }
 

@@ -8,7 +8,7 @@ import { Tilt } from '../components/universe/motion'
 import { DEMO_ADMIN, useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
 import { DEMO_DELIVERY_PARTNER } from '../data/adminDefaults'
-import { Link, navigate, useLocation } from '../lib/router'
+import { Link, useLocation, useNavigate } from '../lib/router'
 import { useHomeMotion } from '../lib/useHomeMotion'
 import { money } from '../lib/utils'
 
@@ -45,6 +45,7 @@ export default function Auth({ mode }: { mode: 'login' | 'signup' }) {
   const { user, login, loginWithGoogle, signup, loading, mode: backend } = useAuth()
   const { products } = useStore()
   const { params } = useLocation()
+  const nav = useNavigate()
   const next = params.get('next') || '/shop'
   const root = useRef<HTMLDivElement>(null)
   useHomeMotion(root)
@@ -63,9 +64,9 @@ export default function Auth({ mode }: { mode: 'login' | 'signup' }) {
 
   useEffect(() => {
     if (!user) return
-    if (user.role === 'delivery') navigate('/delivery', { replace: true })
-    else navigate(next, { replace: true })
-  }, [user, next])
+    if (user.role === 'delivery') nav('/delivery', { replace: true })
+    else nav(next, { replace: true })
+  }, [user, next, nav])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()

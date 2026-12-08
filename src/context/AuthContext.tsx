@@ -179,8 +179,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     const mail = email.trim().toLowerCase()
     if (supabase) {
-      const { error } = await supabase.auth.signInWithPassword({ email: mail, password })
-      return error ? { error: error.message } : {}
+      const { data, error } = await supabase.auth.signInWithPassword({ email: mail, password })
+      if (error) return { error: error.message }
+      if (data.session?.user) {
+        const resolved = await resolveSupabaseUser(data.session.user)
+        setUser(resolved)
+      }
+      return {}
     }
     const hash = await sha256(password)
     const found = readLocal<LocalUser[]>(USERS_KEY, []).find((u) => u.email === mail)
@@ -248,6 +253,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       if (error) return { error: error.message }
       if (!data.session) return { info: 'Check your inbox to confirm your email, then log in.' }
+      const resolved = await resolveSupabaseUser(data.session.user)
+      setUser(resolved)
       return {}
     }
     const users = readLocal<LocalUser[]>(USERS_KEY, [])

@@ -1,20 +1,32 @@
 'use client'
 
 import { ArrowRight } from 'lucide-react'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import ProductImage from '../components/ProductImage'
 import { Scribble } from '../components/universe/Doodles'
 import HeroUniverse from '../components/universe/HeroUniverse'
 import { Tilt } from '../components/universe/motion'
+import { useAuth } from '../context/AuthContext'
 import { useStore } from '../context/StoreContext'
-import { Link } from '../lib/router'
+import { Link, useNavigate } from '../lib/router'
 import { useHomeMotion } from '../lib/useHomeMotion'
 import { money } from '../lib/utils'
 
 export default function Home() {
+  const { user, loading } = useAuth()
   const { products, siteContent, adminSettings } = useStore()
+  const nav = useNavigate()
   const root = useRef<HTMLDivElement>(null)
   useHomeMotion(root)
+
+  useEffect(() => {
+    if (loading || !user) return
+    nav(user.role === 'delivery' ? '/delivery' : '/shop', { replace: true })
+  }, [loading, user, nav])
+
+  if (!loading && user) {
+    return <div className="wrap py-28 text-center text-neutral-500">Redirecting to shop…</div>
+  }
 
   const hero = products.slice(0, 4)
 

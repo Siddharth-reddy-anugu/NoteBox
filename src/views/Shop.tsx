@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import ProductCard from '../components/ProductCard'
 import Sidebar, { ALL } from '../components/Sidebar'
 import { useStore } from '../context/StoreContext'
-import { navigate, useLocation, withQuery } from '../lib/router'
+import { useLocation, useNavigate, withQuery } from '../lib/router'
 import { discountPercentOf, ratingOf } from '../lib/utils'
 
 const SORTS = [
@@ -22,6 +22,7 @@ const PAGE = 12
 export default function Shop() {
   const { products, reviews } = useStore()
   const { params } = useLocation()
+  const nav = useNavigate()
   const [shown, setShown] = useState(PAGE)
 
   const cat = params.get('cat') ?? ALL
@@ -47,7 +48,7 @@ export default function Shop() {
   }
 
   const update = (patch: Record<string, string | undefined>) => {
-    navigate(withQuery('/shop', { ...current, ...patch }), { replace: true })
+    nav(withQuery('/shop', { ...current, ...patch }), { replace: true })
     setShown(PAGE)
   }
 
@@ -99,7 +100,7 @@ export default function Shop() {
       <div className="flex items-center justify-between">
         <h3 className="text-[15px] font-bold uppercase tracking-[0.12em]">Filters</h3>
         {(activeFilters > 0 || q || cat !== ALL) && (
-          <button onClick={() => navigate('/shop', { replace: true })} className="text-[13px] text-neutral-500 underline">
+          <button onClick={() => nav('/shop', { replace: true })} className="text-[13px] text-neutral-500 underline">
             Clear all
           </button>
         )}
@@ -214,7 +215,7 @@ export default function Shop() {
           <div className="py-24 text-center">
             <p className="text-[22px] font-semibold">No products match your search</p>
             <p className="mt-2 text-neutral-500">Try fewer filters or a different keyword.</p>
-            <button onClick={() => navigate('/shop', { replace: true })} className="btn btn-primary mt-6">
+            <button onClick={() => nav('/shop', { replace: true })} className="btn btn-primary mt-6">
               Clear filters
             </button>
           </div>
